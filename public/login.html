@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login — Krishi Bazaar(किसान बाजार)
+  </title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0b7b3b" />
+  <meta name="description" content="Login to Krishi Bazaar - Complete agricultural marketplace for farmers" />
+  <meta name="keywords" content="agriculture, farming, login, authentication" />
+  <meta name="author" content="Krishi Bazaar" />
+  
+  <!-- PWA Links -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512x512.png">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+    .alert {
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 6px;
+      color: #fff;
+      display: none;
+    }
+    .alert.error { background: #d32f2f; }
+
+    .role-selection {
+      margin: 1rem 0;
+      display: flex;
+      gap: 1rem;
+    }
+    .role-selection label {
+      font-weight: 600;
+    }
+    
+    /* PWA Install Button Style */
+    #installButton {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #0b7b3b;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 1000;
+    }
+    
+    #installButton:hover {
+      background-color: #0a6a34;
+    }
+    
+    .online-status {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      z-index: 1000;
+    }
+    
+    .online-status.online {
+      background-color: #4CAF50;
+      color: white;
+    }
+    
+    .online-status.offline {
+      background-color: #f44336;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="logo.png" alt="Logo" width="48" height="48"/>
+        <div>
+          <h1>Krishi Bazaar</h1>
+          <p class="tag">किसान बाजार</p>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="registration.html">Register</a>
+        <a href="login.html" class="cta">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <h2>Login</h2>
+        <p>Select your role and enter your credentials.</p>
+
+        <div id="alert" class="alert"></div>
+
+        <form class="form" id="loginForm">
+          <div class="role-selection">
+            <label><input type="radio" name="role" value="buyer" required> Buyer</label>
+            <label><input type="radio" name="role" value="seller"> Seller</label>
+          </div>
+
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="your@email.com" required>
+
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+
+          <button type="submit" class="btn">Login</button>
+        </form>
+
+        <p class="small">
+          New here? <a href="registration.html">Register now</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2025 Krishi Bazaar. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <!-- PWA Installation Button and Online Status -->
+  <button id="installButton">Install App</button>
+  <div id="onlineStatus" class="online-status"></div>
+  
+  <script src="script.js"></script>
+  <script>
+    const form = document.getElementById('loginForm');
+    const alertBox = document.getElementById('alert');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const role = form.role.value;
+      const data = {
+        email: form.email.value.trim(),
+        password: form.password.value
+      };
+
+      try {
+        const response = await fetch('/login', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(data)
+        });
+
+        const html = await response.text();
+
+        // temporarily write page to process login
+        document.open();
+        document.write(html);
+        document.close();
+
+        // store selected role for redirect
+        localStorage.setItem("selectedRole", role);
+
+        // redirect after short delay
+        setTimeout(() => {
+          if (role === "buyer") {
+            window.location.href = "buyer-dashboard.html";
+          } else {
+            window.location.href = "seller-dashboard.html";
+          }
+        }, 800);
+
+      } catch (err) {
+        alertBox.textContent = 'Login failed: ' + err.message;
+        alertBox.className = 'alert error';
+        alertBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
